@@ -2,11 +2,11 @@
  * This file is where you should implement your binary search tree.  It already
  * contains skeletons of the functions you need to implement (along with
  * documentation for each function).  Feel free to implement any additional
- * functions you might need.  Also, don't forget to include your name and
+ * functions you might need.  Also, don't forget to ilnclude your name and
  * @oregonstate.edu email address below.
  *
- * Name:
- * Email:
+ * Name: Adonai Garcia
+ * Email: garcadon@oregonstate.edu
  */
 
 #include <stdlib.h>
@@ -47,7 +47,8 @@ struct bst {
  * a pointer to it.
  */
 struct bst* bst_create() {
-  return NULL;
+	struct bst* new_tree = malloc(sizeof(struct bst));
+	return new_tree;
 }
 
 /*
@@ -59,9 +60,37 @@ struct bst* bst_create() {
  * Params:
  *   bst - the BST to be destroyed.  May not be NULL.
  */
-void bst_free(struct bst* bst) {
+
+void bst_free_helper(struct bst_node* node){
+	if(node != NULL){
+		bst_free_helper(node -> left);
+		bst_free_helper(node -> right);
+		free(node);
+	}else{
+		free(node);
+	}
   return;
 }
+
+
+
+
+void bst_free(struct bst* bst) {
+	bst_free_helper(bst -> root);
+		
+}
+
+
+
+int size_helper(struct bst_node* node){
+	int size_count = 1;
+	if(node != NULL){
+	return size_count += size_helper(node -> left) + size_helper(node -> right);
+	}else{
+		return size_count = 0;
+	}
+}
+
 
 /*
  * This function should return the total number of elements stored in a given
@@ -71,7 +100,9 @@ void bst_free(struct bst* bst) {
  *   bst - the BST whose elements are to be counted.  May not be NULL.
  */
 int bst_size(struct bst* bst) {
-  return 0;
+
+	int final_count = size_helper(bst -> root);
+  return final_count;
 }
 
 /*
@@ -89,8 +120,25 @@ int bst_size(struct bst* bst) {
  *     the BST alongside the key.  Note that this parameter has type void*,
  *     which means that a pointer of any type can be passed.
  */
-void bst_insert(struct bst* bst, int key, void* value) {
-  return;
+void bst_insert(struct bst* bst, int key, void* value){
+	current = bst ->root;
+	while(current ->left != NULL && current-> right != NULL){
+		if(value < current -> value){
+			current = current->left;
+		}else{
+			current = current->right;
+		}
+
+}
+	struct node* new_node = malloc(sizeof(struct node));
+	new_node -> key = key;
+	new_node -> value = value;
+	if( new_node -> value < current -> value){
+		current -> left = new_node;
+	}else{ current-> right = new_node;
+	}
+
+	return;
 }
 
 /*
@@ -105,7 +153,15 @@ void bst_insert(struct bst* bst, int key, void* value) {
  *   key - the key of the key/value pair to be removed from the BST.
  */
 void bst_remove(struct bst* bst, int key) {
-  return;
+	current = bst ->root;
+	while(current ->left != NULL && current-> right != NULL){
+		if(value < current -> value){
+			current = current->left;
+		}else{
+			current = current->right;
+		}
+}
+
 }
 
 /*
