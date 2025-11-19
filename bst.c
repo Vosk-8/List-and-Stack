@@ -121,25 +121,39 @@ int bst_size(struct bst* bst) {
  *     which means that a pointer of any type can be passed.
  */
 void bst_insert(struct bst* bst, int key, void* value){
-	current = bst ->root;
-	while(current ->left != NULL && current-> right != NULL){
-		if(value < current -> value){
-			current = current->left;
-		}else{
-			current = current->right;
-		}
+	 struct bst_node* new_node = malloc(sizeof(struct bst_node));
+    new_node->key = key;
+    new_node->value = value;
+    new_node->left = NULL;
+    new_node->right = NULL;
+
+    // Tree is empty
+    if (bst->root == NULL) {
+        bst->root = new_node;
+        return;
+    }
+
+    struct bst_node* current = bst->root;
+    struct bst_node* parent = NULL;
+
+    while (current != NULL) {
+        parent = current;
+        if (key < current->key) {
+            current = current->left;
+        } else {
+            current = current->right;
+        }
+    }
+
+    if (key < parent->key) {
+        parent->left = new_node;
+    } else {
+        parent->right = new_node;
+    }
+
 
 }
-	struct node* new_node = malloc(sizeof(struct node));
-	new_node -> key = key;
-	new_node -> value = value;
-	if( new_node -> value < current -> value){
-		current -> left = new_node;
-	}else{ current-> right = new_node;
-	}
 
-	return;
-}
 
 /*
  * This function should remove a key/value pair with a specified key from a
@@ -153,15 +167,57 @@ void bst_insert(struct bst* bst, int key, void* value){
  *   key - the key of the key/value pair to be removed from the BST.
  */
 void bst_remove(struct bst* bst, int key) {
-	current = bst ->root;
-	while(current ->left != NULL && current-> right != NULL){
-		if(value < current -> value){
-			current = current->left;
-		}else{
-			current = current->right;
-		}
-}
+ struct bst_node* current = bst->root;
+    struct bst_node* parent = NULL;
 
+    // Search for the node
+    while (current != NULL && current->key != key) {
+        parent = current;
+        if (key < current->key)
+            current = current->left;
+        else
+            current = current->right;
+    }
+
+    if (current == NULL) {
+        // Key not found
+        return;
+    }
+
+    // --- CASE 1: Node has two children ---
+    if (current->left != NULL && current->right != NULL) {
+        struct bst_node* successor = current->right;
+        struct bst_node* successor_parent = current;
+
+        // Find minimum in right subtree
+        while (successor->left != NULL) {
+            successor_parent = successor;
+            successor = successor->left;
+        }
+
+        // Copy successor data into current node
+        current->key = successor->key;
+        current->value = successor->value;
+
+        // Delete successor now instead
+        current = successor;
+        parent = successor_parent;
+    }
+
+    // --- CASE 2 & 3: Node has 0 or 1 child ---
+    struct bst_node* child = 
+        (current->left != NULL) ? current->left : current->right;
+
+    if (parent == NULL) {
+        // Deleting the root
+        bst->root = child;
+    } else if (parent->left == current) {
+        parent->left = child;
+    } else {
+        parent->right = child;
+    }
+
+    free(current);
 }
 
 /*
@@ -181,6 +237,19 @@ void bst_remove(struct bst* bst, int key) {
  *   if the key `key` was not found in `bst`.
  */
 void* bst_get(struct bst* bst, int key) {
+	struct bst_node* current = bst->root;
+
+    while (current != NULL) {
+        if (key == current->key) {
+            return current->value;
+        } else if (key < current->key) {
+            current = current->left;
+        } else {
+            current = current->right;
+        }
+    }
+
+    return NULL;  // key not found
   return NULL;
 }
 
