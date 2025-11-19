@@ -9,6 +9,8 @@
  * Email: garcadon@oregonstate.edu
  */
 
+//WILL SHOW PICTURE OF MY ROOMATES CAT IF I CAN GET AN A ON THIS ASSIGNMENT :)//
+
 #include <stdlib.h>
 
 #include "bst.h"
@@ -48,6 +50,7 @@ struct bst {
  */
 struct bst* bst_create() {
 	struct bst* new_tree = malloc(sizeof(struct bst));
+	new_tree -> root = NULL;
 	return new_tree;
 }
 
@@ -77,6 +80,7 @@ void bst_free_helper(struct bst_node* node){
 
 void bst_free(struct bst* bst) {
 	bst_free_helper(bst -> root);
+	free(bst);
 		
 }
 
@@ -271,14 +275,8 @@ void* bst_get(struct bst* bst, int key) {
  * Return:
  *   Should return the height of bst.
  */
- int bst_height(struct bst* bst) {
-	 if (bst == NULL || bst->root == NULL) return -1;
 
-    // Helper function to calculate height recursively
-    return calculate_height(bst->root);
-}
-
-// Separate helper function
+//Helper function for bst_height!
 int calculate_height(struct bst_node* node) {
     if (node == NULL) return -1;
 
@@ -298,6 +296,16 @@ int calculate_height(struct bst_node* node) {
 
  }
 
+
+
+ int bst_height(struct bst* bst) {
+	 if (bst == NULL || bst->root == NULL) return -1;
+
+    // Helper function to calculate height recursively
+    return calculate_height(bst->root);
+}
+
+
 /*
  * This function should determine whether a specified value is a valid path
  * sum within a given BST.  In other words, this function should check whether
@@ -312,8 +320,28 @@ int calculate_height(struct bst_node* node) {
  *   Should return 1 if `bst` contains any path from the root to a leaf in
  *   which the keys add up to `sum`.  Should return 0 otherwise.
  */
+
+// Helper function for path_sum_helper!!
+int path_sum_helper(struct bst_node* node, int sum) {
+    // Base case: no node → no path
+    if (node == NULL) return 0;
+
+    // Subtract the current node's key from the required sum
+    sum -= node->key;
+
+    // If this is a leaf node, check if we reached the exact sum
+    if (node->left == NULL && node->right == NULL) {
+        return (sum == 0);
+    }
+
+    // Otherwise, recurse on children
+    return path_sum_helper(node->left, sum) ||
+           path_sum_helper(node->right, sum);
+}
+
 int bst_path_sum(struct bst* bst, int sum) {
-  return 0;
+	 if (bst == NULL || bst->root == NULL) return 0;
+    return path_sum_helper(bst->root, sum);
 }
 
 /*
@@ -334,8 +362,31 @@ int bst_path_sum(struct bst* bst, int sum) {
  * Return:
  *   Should return the sum of all keys in `bst` between `lower` and `upper`.
  */
+
+//Helper function for range_sum!!
+int range_sum_helper(struct bst_node* node, int lower, int upper) {
+    if (node == NULL) return 0;
+
+    // Case 1: Node key is smaller than the lower bound -> skip left subtree
+    if (node->key < lower) {
+        return range_sum_helper(node->right, lower, upper);
+    }
+
+    // Case 2: Node key is larger than the upper bound -> skip right subtree
+    if (node->key > upper) {
+        return range_sum_helper(node->left, lower, upper);
+    }
+
+    // Case 3: Node key is within [lower, upper] - > include it
+    return node->key
+         + range_sum_helper(node->left, lower, upper)
+         + range_sum_helper(node->right, lower, upper);
+}
+
 int bst_range_sum(struct bst* bst, int lower, int upper) {
-  return 0;
+	 if (bst == NULL || bst->root == NULL) return 0;
+    return range_sum_helper(bst->root, lower, upper);
+  
 }
 
 /*****************************************************************************
