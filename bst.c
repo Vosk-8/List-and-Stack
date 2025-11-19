@@ -250,7 +250,7 @@ void* bst_get(struct bst* bst, int key) {
     }
 
     return NULL;  // key not found
-  return NULL;
+ 
 }
 
 /*****************************************************************************
@@ -272,7 +272,30 @@ void* bst_get(struct bst* bst, int key) {
  *   Should return the height of bst.
  */
  int bst_height(struct bst* bst) {
-   return 0;
+	 if (bst == NULL || bst->root == NULL) return -1;
+
+    // Helper function to calculate height recursively
+    return calculate_height(bst->root);
+}
+
+// Separate helper function
+int calculate_height(struct bst_node* node) {
+    if (node == NULL) return -1;
+
+    int left_height = calculate_height(node->left);
+    int right_height = calculate_height(node->right);
+
+    // Find which subtree is taller
+    int taller_child_height;
+    if (left_height > right_height) {
+        taller_child_height = left_height;
+    } else {
+        taller_child_height = right_height;
+    }
+
+    // Add 1 for the current node's level
+    return 1 + taller_child_height;
+
  }
 
 /*
